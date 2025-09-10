@@ -1,15 +1,29 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import AlunosActions from "./alunosActions";
+import { Aluno } from "@/lib/alunos";
 
-type Aluno = {
-  id: string;
-  nome: string;
-  email: string;
-  turma_id: string;
-};
+interface AlunosTableProps {
+  alunos: Aluno[];
+  token: string;
+  setAlunos?: (alunos: Aluno[]) => void; // opcional, do componente pai
+}
 
-export default function AlunosTable({ alunos }: { alunos: Aluno[] }) {
+export default function AlunosTable({ alunos, token, setAlunos }: AlunosTableProps) {
+  const [alunosList, setAlunosList] = useState<Aluno[]>(alunos);
+
+  // Sincroniza se a prop "alunos" mudar
+  useEffect(() => {
+    setAlunosList(alunos);
+  }, [alunos]);
+
+  const handleDelete = (id: string) => {
+    const updated = alunosList.filter(a => a.id !== id);
+    setAlunosList(updated);
+    if (setAlunos) setAlunos(updated); // atualiza também no pai
+  };
+
   return (
     <div className="rounded-md border">
       <table className="w-full border-collapse text-sm">
@@ -22,20 +36,24 @@ export default function AlunosTable({ alunos }: { alunos: Aluno[] }) {
           </tr>
         </thead>
         <tbody>
-          {alunos.map((aluno) => (
-            <tr key={aluno.id} className="border-b last:border-none">
-              <td className="py-3 pl-6 pr-3">{aluno.nome}</td>
-              <td className="py-3 px-3">{aluno.email}</td>
-              <td className="py-3 px-3">{aluno.turma_id}</td>
-              <td className="py-3 pl-3 pr-6">
-                <div className="flex justify-end gap-2">
-                  <AlunosActions id={aluno.id} />
-                </div>
-              </td>
-            </tr>
-          ))}
-
-          {alunos.length === 0 && (
+          {alunosList.length > 0 ? (
+            alunosList.map(aluno => (
+              <tr key={aluno.id} className="border-b last:border-none">
+                <td className="py-3 pl-6 pr-3">{aluno.nome}</td>
+                <td className="py-3 px-3">{aluno.email}</td>
+                <td className="py-3 px-3">{aluno.turma_id}</td>
+                <td className="py-3 pl-3 pr-6">
+                  <div className="flex justify-end gap-2">
+                    <AlunosActions
+                      _id={aluno.id} // ⚡ usa id
+                      token={token}
+                      onDelete={handleDelete}
+                    />
+                  </div>
+                </td>
+              </tr>
+            ))
+          ) : (
             <tr>
               <td className="py-6 pl-6 pr-3 text-muted-foreground" colSpan={4}>
                 Nenhum aluno encontrado.

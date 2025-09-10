@@ -13,6 +13,6 @@ export type Aluno = {
   _id: string;
   nome: string;
   email: string;
-  turmaId?: string;
+  turmaId: string;
   turma?: Turma;
 };

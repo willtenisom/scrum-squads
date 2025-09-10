@@ -3,18 +3,37 @@
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { updateSquad } from "@/lib/api";
 
-export default function EditSquadForm({
-  initialData,
-}: {
-  initialData: { name: string };
-}) {
-  const [name, setName] = useState(initialData.name);
+type Squad = {
+  id: string;
+  nome: string;
+  turma?: string;
+};
 
-  const handleSubmit = (e: React.FormEvent) => {
+interface Props {
+  squad: Squad;
+  token: string; // token necessário para autenticação
+}
+
+export default function EditSquadForm({ squad, token }: Props) {
+  const [nome, setNome] = useState(squad.nome);
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Editar Squad:", { name });
-    // FAZER CHAMA API
+    if (!nome.trim()) return;
+
+    setLoading(true);
+    try {
+      const payload = { nome };
+      const updated = await updateSquad(squad.id, payload, token); // ⚡ envio do token
+      console.log("✅ Squad atualizado com sucesso:", updated);
+    } catch (err) {
+      console.error("❌ Erro ao atualizar squad:", err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -23,13 +42,16 @@ export default function EditSquadForm({
         <label className="block text-sm font-medium">Nome do Squad</label>
         <Input
           type="text"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
+          value={nome}
+          onChange={(e) => setNome(e.target.value)}
           placeholder="Digite o nome do squad"
+          required
         />
       </div>
 
-      <Button type="submit">Atualizar</Button>
+      <Button type="submit" disabled={loading}>
+        {loading ? "Atualizando..." : "Atualizar"}
+      </Button>
     </form>
   );
 }

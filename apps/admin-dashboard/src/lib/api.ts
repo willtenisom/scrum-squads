@@ -1,100 +1,137 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+import { Aluno } from "@/lib/alunos";
 
-const fetchWithAuth = async (url: string, options: RequestInit = {}) => {
-  const token = localStorage.getItem("token");
-  const headers = {
-    ...options.headers,
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "/api";
+
+/* ================================
+   FETCH UNIVERSAL
+================================= */
+export const fetchUniversal = async (
+  url: string,
+  token?: string,
+  options: RequestInit = {}
+) => {
+  const headers: Record<string, string> = {
     "Content-Type": "application/json",
-    ...(token && { Authorization: `Bearer ${token}` }),
+    ...(options.headers as Record<string, string>),
   };
 
-  const res = await fetch(url, { ...options, headers });
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const res = await fetch(`${API_BASE_URL}${url}`, { ...options, headers });
 
   if (!res.ok) {
-    const error = await res.json();
-    throw new Error(error.message || `Falha na requisição: ${res.statusText}`);
+    let errorMessage = `Falha na requisição: ${res.statusText}`;
+    try {
+      const error = await res.json();
+      errorMessage = error.message || errorMessage;
+    } catch {}
+    console.error("[DEBUG] fetchUniversal erro:", url, options, errorMessage);
+    throw new Error(errorMessage);
   }
 
   return res.json();
 };
 
-/* =============================
-   Ações para Alunos
-============================= */
-export const createAluno = (alunoData: { nome: string; email: string }) => {
-  return fetchWithAuth(`${API_BASE_URL}/alunos`, {
-    method: "POST",
-    body: JSON.stringify(alunoData),
-  });
+/* ================================
+   VALIDAÇÃO DE ID
+================================= */
+const validateId = (id: string) => {
+  if (!id || !/^[0-9a-fA-F]{24}$/.test(id)) {
+    console.error("[DEBUG] ID inválido recebido:", id);
+    throw new Error("ID inválido");
+  }
 };
 
-export const getAlunos = () => {
-  return fetchWithAuth(`${API_BASE_URL}/alunos`);
+/* ================================
+   AUTENTICAÇÃO
+================================= */
+export const login = (data: { email: string; password: string }) =>
+  fetchUniversal("/auth/login", undefined, { method: "POST", body: JSON.stringify(data) });
+
+export const registerUser = (data: { nome: string; email: string; password: string }) =>
+  fetchUniversal("/auth/register", undefined, { method: "POST", body: JSON.stringify(data) });
+
+export const registerAdmin = (data: { nome: string; email: string; password: string }) =>
+  fetchUniversal("/auth/register-admin", undefined, { method: "POST", body: JSON.stringify(data) });
+
+/* ================================
+   ALUNOS
+================================= */
+export const getAlunos = async (token: string): Promise<Aluno[]> => {
+  return fetchUniversal("/alunos", token);
 };
 
-export const updateAluno = (
-  id: string,
-  alunoData: { nome?: string; email?: string }
-) => {
-  return fetchWithAuth(`${API_BASE_URL}/alunos/${id}`, {
-    method: "PUT",
-    body: JSON.stringify(alunoData),
-  });
+export const getAlunoById = async (_id: string, token: string): Promise<Aluno> => {
+  validateId(_id);
+  return fetchUniversal(`/alunos/${_id}`, token);
 };
 
-export const deleteAluno = (id: string) => {
-  return fetchWithAuth(`${API_BASE_URL}/alunos/${id}`, { method: "DELETE" });
+export const createAluno = (data: Partial<Aluno>, token: string) =>
+  fetchUniversal("/alunos", token, { method: "POST", body: JSON.stringify(data) });
+
+export const updateAluno = (_id: string, data: Partial<Aluno>, token: string) => {
+  validateId(_id);
+  return fetchUniversal(`/alunos/${_id}`, token, { method: "PUT", body: JSON.stringify(data) });
 };
 
-/* =============================
-   Ações para Turmas
-============================= */
-export const createTurma = (turmaData: { nome: string }) => {
-  return fetchWithAuth(`${API_BASE_URL}/turmas`, {
-    method: "POST",
-    body: JSON.stringify(turmaData),
-  });
+export const deleteAluno = (_id: string, token: string) => {
+  validateId(_id);
+  return fetchUniversal(`/alunos/${_id}`, token, { method: "DELETE" });
 };
 
-export const getTurmas = () => {
-  return fetchWithAuth(`${API_BASE_URL}/turmas`);
+/* ================================
+   TURMAS
+================================= */
+export const getTurmas = async (token: string) => fetchUniversal("/turmas", token);
+
+export const getTurmaById = async (id: string, token: string) => {
+  validateId(id);
+  return fetchUniversal(`/turmas/${id}`, token);
 };
 
-export const updateTurma = (id: string, turmaData: { nome?: string }) => {
-  return fetchWithAuth(`${API_BASE_URL}/turmas/${id}`, {
-    method: "PUT",
-    body: JSON.stringify(turmaData),
-  });
+export const createTurma = (data: any, token: string) =>
+  fetchUniversal("/turmas", token, { method: "POST", body: JSON.stringify(data) });
+
+export const updateTurma = (id: string, data: any, token: string) => {
+  validateId(id);
+  return fetchUniversal(`/turmas/${id}`, token, { method: "PUT", body: JSON.stringify(data) });
 };
 
-export const deleteTurma = (id: string) => {
-  return fetchWithAuth(`${API_BASE_URL}/turmas/${id}`, { method: "DELETE" });
+export const deleteTurma = (id: string, token: string) => {
+  validateId(id);
+  return fetchUniversal(`/turmas/${id}`, token, { method: "DELETE" });
 };
 
-/* =============================
-   Ações para Squads
-============================= */
-export const createSquad = (squadData: { nome: string; turma?: string }) => {
-  return fetchWithAuth(`${API_BASE_URL}/squads`, {
-    method: "POST",
-    body: JSON.stringify(squadData),
-  });
+export const addAlunoToTurma = (turmaId: string, alunoId: string, token: string) => {
+  validateId(turmaId);
+  validateId(alunoId);
+  return fetchUniversal(`/turmas/${turmaId}/alunos/${alunoId}`, token, { method: "POST" });
 };
 
-export const getSquads = () => {
-  return fetchWithAuth(`${API_BASE_URL}/squads`);
+export const getAlunosDaTurma = async (turmaId: string, token: string) => {
+  validateId(turmaId);
+  return fetchUniversal(`/turmas/${turmaId}/alunos`, token);
 };
 
-export const updateSquad = (
-  id: string,
-  squadData: { nome?: string; turma?: string }
-) => {
-  return fetchWithAuth(`${API_BASE_URL}/squads/${id}`, {
-    method: "PUT",
-    body: JSON.stringify(squadData),
-  });
+/* ================================
+   SQUADS
+================================= */
+export const getSquads = async (token: string) => fetchUniversal("/squads", token);
+
+export const getSquadById = async (id: string, token: string) => {
+  validateId(id);
+  return fetchUniversal(`/squads/${id}`, token);
 };
 
-export const deleteSquad = (id: string) => {
-  return fetchWithAuth(`${API_BASE_URL}/squads/${id}`, { method: "DELETE" });
+export const createSquad = (data: any, token: string) =>
+  fetchUniversal("/squads", token, { method: "POST", body: JSON.stringify(data) });
+
+export const updateSquad = (id: string, data: any, token: string) => {
+  validateId(id);
+  return fetchUniversal(`/squads/${id}`, token, { method: "PUT", body: JSON.stringify(data) });
+};
+
+export const deleteSquad = (id: string, token: string) => {
+  validateId(id);
+  return fetchUniversal(`/squads/${id}`, token, { method: "DELETE" });
 };

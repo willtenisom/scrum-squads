@@ -23,10 +23,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const login = (newToken: string, newUser: any) => {
+    // Atualiza estado
     setToken(newToken);
     setUser(newUser);
+
+    // Salva no localStorage
     localStorage.setItem("token", newToken);
     localStorage.setItem("user", JSON.stringify(newUser));
+
+    // Salva também em cookie para SSR
+    document.cookie = `token=${newToken}; path=/; SameSite=Lax; Secure`;
   };
 
   const logout = () => {
@@ -34,6 +40,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUser(null);
     localStorage.removeItem("token");
     localStorage.removeItem("user");
+
+    // Remove cookie
+    document.cookie = `token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
   };
 
   return (

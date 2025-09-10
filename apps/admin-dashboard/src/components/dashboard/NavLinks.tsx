@@ -1,6 +1,6 @@
 "use client";
 
-import { Home, Users, Building, Users2 } from "lucide-react";
+import { Home, Users, Building, Users2, CalendarDays } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
@@ -10,6 +10,7 @@ const links = [
   { name: "Alunos", href: "/dashboard/alunos", icon: Users },
   { name: "Turmas", href: "/dashboard/turmas", icon: Building },
   { name: "Squads", href: "/dashboard/squads", icon: Users2 },
+  { name: "Daily", href: "/dashboard/daily", icon: CalendarDays },
 ];
 
 export default function NavLinks() {

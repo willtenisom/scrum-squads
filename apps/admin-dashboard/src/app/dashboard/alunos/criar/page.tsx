@@ -1,16 +1,27 @@
 import CreateForm from "@/components/alunos/create-form";
-import { fetchTurmas } from "@/lib/data";
+import { getTurmas, getSquads } from "@/lib/api";
+import { cookies } from "next/headers";
 
 export default async function Page() {
-  const turmas = await fetchTurmas("", 1);
+  const cookieStore = await cookies();
+  const token = cookieStore.get("token")?.value;
+
+  if (!token) return <p>Você precisa estar logado para acessar esta página.</p>;
+
+  let turmas = [];
+  let squads = [];
+
+  try {
+    turmas = await getTurmas(token); 
+    squads = await getSquads(token); 
+  } catch (err) {
+    console.error(err);
+  }
+
   return (
-    <div className="w-full space-y-6">
-      <div className="flex w-full items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight text-black">
-          Adicionar Aluno
-        </h1>
-      </div>
-      <CreateForm turmas={turmas} />
+    <div>
+      <h1>Adicionar Aluno</h1>
+      <CreateForm turmas={turmas} squads={squads} token={token} />
     </div>
   );
 }

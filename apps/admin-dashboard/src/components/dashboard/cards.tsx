@@ -1,6 +1,7 @@
 import { Users, Building, Users2 } from "lucide-react";
-import { getAlunos, getTurmas, getSquads } from "@/lib/api"; // Suas funções de API
+import { getAlunos, getTurmas, getSquads } from "@/lib/api";
 import { lusitana } from "@/components/ui/fonts";
+import { cookies } from "next/headers";
 
 const iconMap = {
   alunos: Users,
@@ -11,18 +12,19 @@ const iconMap = {
 async function Card({
   title,
   type,
+  token,
 }: {
   title: string;
   type: "alunos" | "turmas" | "squads";
+  token: string;
 }) {
   const Icon = iconMap[type];
   let value: number | string;
 
   try {
-    // BUSCAR DADOS DA API
-    if (type === "alunos") value = (await getAlunos()).length;
-    else if (type === "turmas") value = (await getTurmas()).length;
-    else value = (await getSquads()).length;
+    if (type === "alunos") value = (await getAlunos(token)).length;
+    else if (type === "turmas") value = (await getTurmas(token)).length;
+    else value = (await getSquads(token)).length;
   } catch (error) {
     console.error("Database Error:", error);
     value = "N/A";
@@ -44,11 +46,16 @@ async function Card({
 }
 
 export default async function CardWrapper() {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("token")?.value;
+
+  if (!token) return <p>Você precisa estar logado para acessar estas informações.</p>;
+
   return (
     <>
-      <Card title="Total de Alunos" type="alunos" />
-      <Card title="Total de Turmas" type="turmas" />
-      <Card title="Total de Squads" type="squads" />
+      <Card title="Total de Alunos" type="alunos" token={token} />
+      <Card title="Total de Turmas" type="turmas" token={token} />
+      <Card title="Total de Squads" type="squads" token={token} />
     </>
   );
 }
