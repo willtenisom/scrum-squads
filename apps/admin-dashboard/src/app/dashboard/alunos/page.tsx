@@ -33,19 +33,22 @@ export default function Page() {
         setLoading(true);
         const allAlunos = await getAlunos(token);
 
-        // Normaliza os dados usando apenas _id do Mongo
-        const normalized: Aluno[] = allAlunos.map((a) => {
-  const generatedId = a._id?.toString() 
+        console.log("📊 [DEBUG] Dados brutos do backend:", allAlunos);
+
+        // Normaliza os dados do backend para o formato esperado pelo frontend
+const normalized: Aluno[] = allAlunos.map((a:any) => {
+  console.log("🔄 [DEBUG] Normalizando aluno do backend:", a);
   return {
-    _id: generatedId,
-    id: generatedId,         
+    _id: a.id,           // Backend retorna 'id', frontend espera '_id'
+    id: a.id,            // Mantém 'id' também
     nome: a.nome,
     email: a.email,
-    turma_id: a.turma_id?.toString() || "",
-    squad_id: a.squad_id?.toString(),
+    turma_id: a.turma,   // Backend retorna 'turma', frontend espera 'turma_id'
+    squad_id: a.squad,   // Backend retorna 'squad', frontend espera 'squad_id'
   };
 });
 
+        console.log("✅ [DEBUG] Dados normalizados:", normalized);
         setAlunos(normalized);
       } catch (err) {
         console.error("Erro ao buscar alunos:", err);

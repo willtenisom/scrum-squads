@@ -1,15 +1,19 @@
-import { IsString, IsNotEmpty, IsOptional, IsMongoId } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsMongoId, IsEmail } from 'class-validator';
 
 export class CreateAlunoDto {
   @IsString()
   @IsNotEmpty()
   nome!: string;
 
-  @IsOptional()
-  @IsMongoId()
-  turma?: string; // ID da turma
+  @IsEmail()
+  @IsNotEmpty()
+  email!: string; 
+
+ @IsMongoId()
+ @IsNotEmpty()
+ turma!: string;
 
   @IsOptional()
   @IsMongoId()
-  squad?: string; // ID do squad (opcional)
+  squad?: string; 
 }

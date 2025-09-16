@@ -16,6 +16,6 @@ COPY . .
 # Build NestJS
 RUN pnpm build
 
-EXPOSE 3001
+EXPOSE 4000
 
 CMD ["node", "dist/main.js"]

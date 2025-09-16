@@ -17,25 +17,51 @@ export default function AlunosActions({ _id, token, onDelete }: AlunosActionsPro
   const [loading, setLoading] = useState(false);
 
   const handleDelete = async () => {
-    console.log("[DEBUG] Iniciando delete", { _id, token });
+    console.log("🎯 [DEBUG] AlunosActions.handleDelete INICIANDO:", {
+      _id,
+      tokenPresent: !!token,
+      tokenLength: token?.length || 0,
+      tokenStart: token?.substring(0, 20) + "...",
+      onDeletePresent: !!onDelete
+    });
 
     if (!_id || !token) {
-      console.error("[DEBUG] ID ou token inválido:", { _id, token });
+      console.error("❌ [DEBUG] AlunosActions.handleDelete VALIDAÇÃO FALHOU:", { 
+        _id, 
+        token,
+        _idValid: !!_id,
+        tokenValid: !!token
+      });
       return alert("ID ou token inválido");
     }
 
     try {
       setLoading(true);
-      console.log("[DEBUG] Chamando deleteAluno...");
+      console.log("⏳ [DEBUG] AlunosActions.handleDelete CHAMANDO deleteAluno...");
+      
       const res = await deleteAluno(_id, token); 
-      console.log("[DEBUG] deleteAluno retornou:", res);
-      onDelete?.(_id);               
-      console.log("[DEBUG] Removido do frontend:", _id);
+      
+      console.log("✅ [DEBUG] AlunosActions.handleDelete deleteAluno RETORNOU:", res);
+      
+      if (onDelete) {
+        console.log("🔄 [DEBUG] AlunosActions.handleDelete CHAMANDO onDelete...");
+        onDelete(_id);
+        console.log("🎉 [DEBUG] AlunosActions.handleDelete REMOVIDO DO FRONTEND:", _id);
+      } else {
+        console.warn("⚠️ [DEBUG] AlunosActions.handleDelete onDelete não definido");
+      }
+      
     } catch (err: any) {
-      console.error("[DEBUG] Erro ao deletar aluno:", err.message || err);
+      console.error("💥 [DEBUG] AlunosActions.handleDelete ERRO:", {
+        message: err.message || err,
+        stack: err.stack,
+        _id,
+        tokenPresent: !!token
+      });
       alert("Erro ao deletar aluno: " + (err.message || "verifique o console"));
     } finally {
       setLoading(false);
+      console.log("🏁 [DEBUG] AlunosActions.handleDelete FINALIZADO");
     }
   };
 

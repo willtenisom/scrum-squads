@@ -1,6 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
-import { Squad } from './squad.schema';
 
 export type AlunoDocument = Aluno & Document;
 

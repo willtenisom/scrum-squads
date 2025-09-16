@@ -3,6 +3,6 @@ export interface Aluno {
   _id: string;      // MongoDB ID, obrigatório
   nome: string;
   email: string;
-  turma_id: string;
-  squad_id?: string;
+  turma_id: string;  // Change from 'turma' to 'turma_id'
+  squad_id?: string; // Change from 'squad' to 'squad_id'
 }

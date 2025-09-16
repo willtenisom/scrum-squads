@@ -2,6 +2,13 @@ import { Aluno } from "@/lib/alunos";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "/api";
 
+// Log da configuração da API
+console.log("🔧 [DEBUG] API CONFIGURAÇÃO:", {
+  API_BASE_URL,
+  NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
+  NODE_ENV: process.env.NODE_ENV
+});
+
 /* ================================
    FETCH UNIVERSAL
 ================================= */
@@ -17,19 +24,66 @@ export const fetchUniversal = async (
 
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  const res = await fetch(`${API_BASE_URL}${url}`, { ...options, headers });
+  const fullUrl = `${API_BASE_URL}${url}`;
+  
+  console.log("🔍 [DEBUG] fetchUniversal INICIANDO:", {
+    url: fullUrl,
+    method: options.method || "GET",
+    hasToken: !!token,
+    tokenLength: token?.length || 0,
+    headers: Object.keys(headers),
+    body: options.body ? "presente" : "ausente"
+  });
 
-  if (!res.ok) {
-    let errorMessage = `Falha na requisição: ${res.statusText}`;
-    try {
-      const error = await res.json();
-      errorMessage = error.message || errorMessage;
-    } catch {}
-    console.error("[DEBUG] fetchUniversal erro:", url, options, errorMessage);
-    throw new Error(errorMessage);
+  try {
+    const res = await fetch(fullUrl, { ...options, headers });
+
+    console.log("📡 [DEBUG] fetchUniversal RESPONSE:", {
+      status: res.status,
+      statusText: res.statusText,
+      ok: res.ok,
+      url: res.url,
+      headers: Object.fromEntries(res.headers.entries())
+    });
+
+    if (!res.ok) {
+      let errorMessage = `Falha na requisição: ${res.statusText}`;
+      let errorDetails = null;
+      
+      try {
+        const error = await res.json();
+        errorMessage = error.message || errorMessage;
+        errorDetails = error;
+        console.error("❌ [DEBUG] fetchUniversal ERROR RESPONSE:", error);
+      } catch (parseError) {
+        console.error("❌ [DEBUG] fetchUniversal ERROR PARSING:", parseError);
+      }
+      
+      console.error("💥 [DEBUG] fetchUniversal ERRO FINAL:", {
+        url: fullUrl,
+        method: options.method,
+        status: res.status,
+        statusText: res.statusText,
+        errorMessage,
+        errorDetails
+      });
+      
+      throw new Error(errorMessage);
+    }
+
+    const result = await res.json();
+    console.log("✅ [DEBUG] fetchUniversal SUCESSO:", result);
+    return result;
+    
+  } catch (error) {
+    console.error("🚨 [DEBUG] fetchUniversal EXCEPTION:", {
+      url: fullUrl,
+      method: options.method,
+      error: error instanceof Error ? error.message : error,
+      stack: error instanceof Error ? error.stack : undefined
+    });
+    throw error;
   }
-
-  return res.json();
 };
 
 /* ================================
@@ -74,9 +128,47 @@ export const updateAluno = (_id: string, data: Partial<Aluno>, token: string) =>
   return fetchUniversal(`/alunos/${_id}`, token, { method: "PUT", body: JSON.stringify(data) });
 };
 
-export const deleteAluno = (_id: string, token: string) => {
-  validateId(_id);
-  return fetchUniversal(`/alunos/${_id}`, token, { method: "DELETE" });
+export const deleteAluno = async (_id: string, token: string) => {
+  console.log("🗑️ [DEBUG] deleteAluno INICIANDO:", {
+    _id,
+    tokenPresent: !!token,
+    tokenLength: token?.length || 0,
+    tokenStart: token?.substring(0, 20) + "...",
+    apiBaseUrl: API_BASE_URL
+  });
+
+  try {
+    validateId(_id);
+    console.log("✅ [DEBUG] deleteAluno ID válido:", _id);
+  } catch (error) {
+    console.error("❌ [DEBUG] deleteAluno ID inválido:", { _id, error });
+    throw error;
+  }
+
+  const url = `/alunos/${_id}`;
+  const options = { method: "DELETE" };
+  
+  console.log("🚀 [DEBUG] deleteAluno FAZENDO REQUISIÇÃO:", {
+    url,
+    fullUrl: `${API_BASE_URL}${url}`,
+    method: "DELETE",
+    hasToken: !!token
+  });
+
+  try {
+    const result = await fetchUniversal(url, token, options);
+    console.log("🎉 [DEBUG] deleteAluno SUCESSO:", result);
+    return result;
+  } catch (error) {
+    console.error("💥 [DEBUG] deleteAluno ERRO:", {
+      _id,
+      url,
+      fullUrl: `${API_BASE_URL}${url}`,
+      error: error instanceof Error ? error.message : error,
+      stack: error instanceof Error ? error.stack : undefined
+    });
+    throw error;
+  }
 };
 
 /* ================================

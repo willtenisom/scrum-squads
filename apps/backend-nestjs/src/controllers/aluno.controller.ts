@@ -11,10 +11,9 @@ import {
   UseGuards,
   Req,
 } from '@nestjs/common';
-import { AlunosService } from '../services/alunos.service';
+import { AlunosService, AlunoDto } from '../services/alunos.service';
 import { CreateAlunoDto } from '../entities/dto/create-aluno.dto';
 import { UpdateAlunoDto } from '../entities/dto/update-aluno.dto';
-import { Aluno } from '../schemas/aluno.schema';
 import { JwtAuthGuard } from '../common/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -27,7 +26,7 @@ export class AlunosController {
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
-  async create(@Body() dto: CreateAlunoDto): Promise<Aluno> {
+  async create(@Body() dto: CreateAlunoDto): Promise<AlunoDto> {
     try {
       return await this.alunosService.create(dto);
     } catch (error: unknown) {
@@ -38,26 +37,39 @@ export class AlunosController {
     }
   }
 
-  // Listar alunos → qualquer aluno pode listar a própria turma
+  // Listar alunos
   @Get()
-  async findAll(@Query('nome') nome: string, @Query('turmaId') turmaId: string): Promise<Aluno[]> {
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  async findAll(
+    @Query('nome') nome?: string,
+    @Query('turmaId') turmaId?: string,
+    @Req() req?: any, // Request para pegar info do usuário
+  ): Promise<AlunoDto[]> {
+    const user = req?.user;
+
+    // Se for admin, retorna todos os alunos
+    if (user?.role === 'admin') {
+      return this.alunosService.findAll();
+    }
+
+    // Para usuários comuns, precisa informar nome e turmaId
     if (!nome || !turmaId) {
       throw new BadRequestException('Informe nome completo e turmaId para acessar a lista.');
     }
 
-    const requester = await this.alunosService.findByNameAndTurma(nome, Number(turmaId));
+    const requester = await this.alunosService.findByNameAndTurma(nome, turmaId);
     if (!requester) {
       throw new BadRequestException('Acesso negado.');
     }
 
-    return this.alunosService.findAllByTurma(Number(turmaId));
+    return this.alunosService.findAllByTurma(turmaId);
   }
 
   // Buscar aluno por ID → apenas admin
   @Get(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
-  async findOne(@Param('id') id: string): Promise<Aluno> {
+  async findOne(@Param('id') id: string): Promise<AlunoDto> {
     return this.alunosService.findById(id);
   }
 
@@ -65,7 +77,7 @@ export class AlunosController {
   @Put(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
-  async update(@Param('id') id: string, @Body() dto: UpdateAlunoDto): Promise<Aluno> {
+  async update(@Param('id') id: string, @Body() dto: UpdateAlunoDto): Promise<AlunoDto> {
     return this.alunosService.update(id, dto);
   }
 
