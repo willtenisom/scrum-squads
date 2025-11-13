@@ -1,95 +1,93 @@
-# Scrum Squads Monorepo
+Scrum Squads – Painel Web (Monorepo)
 
-Este monorepo contém os apps **Next.js (frontend)** e **NestJS (backend)** do projeto Scrum Squads.
+Plataforma desenvolvida para gestão de squads, registro de impedimentos e acompanhamento de dailys, com foco em usabilidade, performance e integração entre times.
+O projeto é composto por dois front-ends (Next.js) e um backend (NestJS), organizados em um monorepo gerenciado pelo TurboRepo.
 
----
+🚀 Tecnologias Principais
 
-## Estrutura do Monorepo
+Frontend: Next.js, React
 
-```
+Backend: NestJS, Node.js
+
+Infraestrutura: Docker, AWS (EC2, S3), CI/CD (GitHub Actions)
+
+Ferramentas: TurboRepo, PNPM, TypeScript, ESLint, Prettier
+
+🧱 Estrutura do Monorepo
 scrum-squads-monorepo/
 ├─ apps/
-│  ├─ admin-dashboard/       # Frontend Next.js
-│  ├─ painel-alunos/         # Frontend Next.js
-│  └─ backend-nestjs/        # Backend NestJS
-├─ packages/                 # Dependências compartilhadas (opcional)
-├─ package.json              # Scripts gerais e monorepo
-└─ turbo.json                # Configuração Turbo
-```
+│  ├─ admin-dashboard/       # Painel administrativo (Next.js)
+│  ├─ painel-alunos/         # Painel de alunos (Next.js)
+│  └─ backend-nestjs/        # API principal (NestJS)
+├─ packages/                 # Dependências e libs compartilhadas
+├─ turbo.json                # Configuração do TurboRepo
+└─ package.json              # Scripts e configurações globais
 
----
+💻 Aplicações Front-end (Next.js)
+📊 Admin Dashboard
 
-## Next.js (Frontend)
+Interface voltada para gestores e instrutores, com recursos de:
 
-- **Admin Dashboard**: `apps/admin-dashboard`
-- **Painel Alunos**: `apps/painel-alunos`
+Gestão de squads e alunos
 
-### Scripts locais de cada app
+Registro de impedimentos
 
-No `package.json` de cada app:
+Geração automática de relatórios em PDF
 
-```json
+📂 Localização: apps/admin-dashboard
+
+🎓 Painel de Alunos
+
+Interface interativa para visualização de atividades e dailys, com foco em usabilidade e feedback rápido.
+📂 Localização: apps/painel-alunos
+
+Scripts disponíveis (em cada app)
 "scripts": {
   "dev": "next dev",
   "build": "next build",
   "start": "next start"
 }
-```
 
-### Rodar em desenvolvimento
+Rodar localmente
+pnpm dev:admin       # Inicia o Admin Dashboard
+pnpm dev:alunos      # Inicia o Painel de Alunos
 
-```bash
-# Rodar um app específico
-pnpm dev:admin       # Admin Dashboard
-pnpm dev:alunos      # Painel Alunos
-
-# Rodar todos os apps Next.js de uma vez
-pnpm dev --filter "apps/*"
-```
-
-### Rodar em produção
-
-```bash
+Build e execução em produção
 pnpm build:admin
 pnpm start:admin
-```
 
----
+⚙️ Backend (NestJS)
 
-## NestJS (Backend)
+API modular e escalável, responsável por:
 
-- **Backend NestJS**: `apps/backend-nestjs`
+Autenticação via JWT
 
-### Scripts locais no backend (`package.json` do backend)
+Integração com MongoDB
 
-```json
+Registro de atividades e squads
+
+Comunicação com os front-ends via REST API
+
+📂 Localização: apps/backend-nestjs
+
+Scripts disponíveis
 "scripts": {
   "start": "node dist/main.js",
   "start:dev": "nest start --watch",
   "build": "nest build"
 }
-```
 
-### Rodar em desenvolvimento (hot reload)
-
-```bash
+Rodar localmente
 pnpm dev:backend
-```
 
-### Rodar em produção
-
-```bash
+Build e execução em produção
 pnpm build:backend
 pnpm start:backend
-```
 
----
+⚡ Comandos Gerais do Monorepo
 
-## Comandos gerais do monorepo
+📦 Localizados no package.json da raiz:
 
-No `package.json` da raiz:
-
-```json
 "scripts": {
   "dev": "turbo run dev",
   "build": "turbo run build",
@@ -98,29 +96,30 @@ No `package.json` da raiz:
   "check-types": "turbo run check-types",
   "clean": "rm -rf node_modules && rm -rf apps/*/node_modules && rm -rf packages/*/node_modules && rm -rf .turbo"
 }
-```
 
-### Rodar todos os apps ao mesmo tempo (Next + Nest)
-
-```bash
+🔧 Rodar todos os apps (frontend + backend)
 pnpm dev
-```
 
-### Build de todos os apps
-
-```bash
+🏗️ Build de todos os apps
 pnpm build
-```
 
-### Limpar node_modules e cache
-
-```bash
+🧹 Limpar dependências e cache
 pnpm run clean
-```
 
----
+💡 Boas Práticas e Dicas
 
-## Dicas
+Sempre rode pnpm install na raiz do projeto para garantir o vínculo entre os workspaces.
+
+Use os scripts filtrados (dev:admin, dev:backend, etc.) para rodar partes específicas.
+
+pnpm dev executa todos os apps simultaneamente, ideal para testes de integração.
+
+Cada app pode ser executado isoladamente em modo desenvolvimento.
+
+🌍 Autores
+
+👤 William D. Barreto e Vitoria Cezar
+
 
 - Sempre use `pnpm install` na raiz ao clonar o repositório.
 - Para rodar apenas um app específico, utilize os scripts filtrados (`dev:admin`, `dev:backend`, etc.).
